@@ -25,10 +25,11 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = `${settings.store_name} — Seafood & Ikan Tawar Segar TPI Muara Angke`;
   const description =
     "Jual seafood & ikan tawar segar dari TPI Muara Angke, Jakarta Utara. Udang, kakap, nila, gurame, patin, kepiting, cumi & kerang. Eceran & grosir, supply resto. Pesan via WhatsApp, kirim Jabodetabek.";
-  const verification: Metadata["verification"] = {};
-  if (process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION) {
-    verification.google = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
-  }
+  const verification: Metadata["verification"] = {
+    google:
+      process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ??
+      "boV0qVmQ2Nq_4nVH_bMV3UnfCANhtAxWflp8wxPFTEA",
+  };
 
   return {
     metadataBase: new URL(SITE_URL),
@@ -80,7 +81,7 @@ export async function generateMetadata(): Promise<Metadata> {
           },
         },
     category: "shopping",
-    verification: Object.keys(verification).length ? verification : undefined,
+    verification,
     other: {
       "geo.region": "ID-JK",
       "geo.placename": "Jakarta Utara",
