@@ -13,18 +13,29 @@ import {
 } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
+import { JsonLd } from "@/components/json-ld";
 import { PageHero } from "@/components/page-hero";
 import { QuoteForm } from "@/components/quote-form";
 import { TestimonialCard } from "@/components/testimonials";
 import { SectionHeading } from "@/components/ui";
 import { getSettings, getTestimonials } from "@/lib/data";
+import { absoluteUrl, breadcrumbJsonLd, pageMeta } from "@/lib/seo";
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "Supply Resto, Hotel, Katering & Ekspor",
-  description: "Supplier seafood untuk restoran, hotel, katering, dan ekspor. Harga kontrak, kirim rutin setiap pagi, spesifikasi sesuai kebutuhan dapur.",
-};
+export const metadata: Metadata = pageMeta({
+  title: "Supplier Seafood Resto, Hotel, Katering & Ekspor Jakarta",
+  description:
+    "Supplier seafood untuk restoran, hotel, katering, dan ekspor dari TPI Muara Angke. Harga kontrak, kirim rutin setiap pagi, spesifikasi sesuai dapur Anda.",
+  path: "/resto-ekspor",
+  image: "/img/b2b-udang.webp",
+  keywords: [
+    "supplier seafood resto jakarta",
+    "grosir udang hotel",
+    "seafood katering jabodetabek",
+    "ekspor seafood muara angke",
+  ],
+});
 
 export default async function B2BPage() {
   const [settings, testimonials] = await Promise.all([getSettings(), getTestimonials()]);
@@ -51,8 +62,29 @@ export default async function B2BPage() {
     { icon: Plane, label: "Eksportir & trading" },
   ];
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      breadcrumbJsonLd([
+        { name: "Beranda", path: "/" },
+        { name: "Resto & Ekspor", path: "/resto-ekspor" },
+      ]),
+      {
+        "@type": "Service",
+        name: "Supply seafood B2B",
+        provider: { "@id": `${absoluteUrl()}/#business` },
+        areaServed: ["Jakarta", "Bekasi", "Depok", "Tangerang", "Bogor"],
+        serviceType: ["Restaurant seafood supply", "Hotel catering supply", "Export trading"],
+        description:
+          "Supplier seafood untuk restoran, hotel, katering, dan ekspor dari TPI Muara Angke dengan harga kontrak dan kirim rutin.",
+        url: absoluteUrl("/resto-ekspor"),
+      },
+    ],
+  };
+
   return (
     <>
+      <JsonLd data={jsonLd} />
       <PageHero
         crumbs={[{ label: "Resto & Ekspor" }]}
         title="Partner supply seafood untuk bisnis Anda"
@@ -90,15 +122,19 @@ export default async function B2BPage() {
             />
             <div className="grid grid-cols-2 gap-3">
               <div className="relative aspect-[4/5] overflow-hidden rounded-3xl">
-                <Image src="/img/b2b-ikan.webp" alt="Stok ikan untuk katering" fill sizes="25vw" className="object-cover" />
+                <Image src="/img/b2b-ikan.webp" alt="Stok ikan laut untuk katering dan restoran" fill sizes="25vw" className="object-cover" />
               </div>
               <div className="relative aspect-[4/5] overflow-hidden rounded-3xl">
-                <Image src="/img/lapak-cumi.webp" alt="Cumi partai besar" fill sizes="25vw" className="object-cover" />
+                <Image src="/img/lapak-cumi.webp" alt="Cumi partai besar untuk supply resto" fill sizes="25vw" className="object-cover" />
               </div>
             </div>
             <ul className="mt-6 space-y-2 text-sm text-slate-700">
-              <li className="flex items-center gap-2"><Truck className="size-4 text-brand-600" /> Gratis ongkir untuk order rutin di Jabodetabek</li>
-              <li className="flex items-center gap-2"><BadgeCheck className="size-4 text-brand-600" /> Sampel gratis untuk resto baru</li>
+              <li className="flex items-center gap-2">
+                <Truck className="size-4 text-brand-600" /> Gratis ongkir untuk order rutin di Jabodetabek
+              </li>
+              <li className="flex items-center gap-2">
+                <BadgeCheck className="size-4 text-brand-600" /> Sampel gratis untuk resto baru
+              </li>
             </ul>
           </div>
           <div className="rounded-3xl bg-white p-6 shadow-xl shadow-brand-900/5 sm:p-8">

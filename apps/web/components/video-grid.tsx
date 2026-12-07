@@ -28,7 +28,15 @@ function VideoTile({ video, featured }: { video: Video; featured?: boolean }) {
           className="absolute inset-0 cursor-pointer text-left"
           aria-label={`Putar video: ${video.title}`}
         >
-          {thumb && <Image src={thumb} alt="" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover transition duration-500 group-hover:scale-105" />}
+          {thumb && (
+            <Image
+              src={thumb}
+              alt={video.title ? `Thumbnail video: ${video.title}` : "Thumbnail video Syauqi Fresh Seafood"}
+              fill
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="object-cover transition duration-500 group-hover:scale-105"
+            />
+          )}
           <span className="absolute inset-0 bg-gradient-to-t from-navy/90 via-navy/10 to-transparent" />
           <span className="absolute left-1/2 top-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-coral shadow-xl transition group-hover:scale-110">
             <Play className="ml-1 size-7 fill-current" />

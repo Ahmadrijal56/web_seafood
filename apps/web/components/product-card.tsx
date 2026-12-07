@@ -38,7 +38,7 @@ export function ProductCard({
         {product.image2 && (
           <Image
             src={product.image2}
-            alt=""
+            alt={`${product.name} — sudut lain`}
             fill
             sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
             className="object-cover opacity-0 transition duration-500 group-hover:scale-105 group-hover:opacity-100"

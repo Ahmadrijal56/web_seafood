@@ -10,5 +10,8 @@ export async function POST(request: Request) {
   }
   revalidateTag(CACHE_TAG, { expire: 0 });
   revalidatePath("/", "layout");
+  revalidatePath("/sitemap.xml");
+  revalidatePath("/robots.txt");
+  revalidatePath("/artikel");
   return NextResponse.json({ revalidated: true, at: new Date().toISOString() });
 }

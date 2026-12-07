@@ -1,5 +1,6 @@
 import { formatDateLong, formatRupiah, todayJakarta, waLink } from "@sfs/shared";
 import { ArrowRight, BadgeCheck, CalendarDays, Hotel, Scale, ShieldCheck, Truck } from "lucide-react";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArticleCard } from "@/components/article-card";
@@ -8,6 +9,7 @@ import { BundleCard } from "@/components/bundle-card";
 import { Bubbles, Wave } from "@/components/decor";
 import { FaqList } from "@/components/faq-list";
 import { CategoryIcon, WhatsAppIcon } from "@/components/icons";
+import { JsonLd } from "@/components/json-ld";
 import { ProductCard } from "@/components/product-card";
 import { ClosingCta, LocationSection, ProcessSteps, WhyUs } from "@/components/sections";
 import { TestimonialStrip } from "@/components/testimonials";
@@ -27,9 +29,35 @@ import {
   homeArticles,
 } from "@/lib/data";
 import { toSummary } from "@/lib/product";
-import { SITE_URL } from "@/lib/utils";
+import {
+  absoluteUrl,
+  faqPageJsonLd,
+  itemListJsonLd,
+  localBusinessJsonLd,
+  pageMeta,
+  websiteJsonLd,
+} from "@/lib/seo";
 
 export const revalidate = 300;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSettings();
+  return pageMeta({
+    title: `${settings.store_name} — Seafood & Ikan Tawar Segar TPI Muara Angke`,
+    description:
+      "Jual seafood & ikan tawar segar dari TPI Muara Angke, Jakarta Utara. Udang, kakap, nila, gurame, patin, kepiting, cumi & kerang. Eceran & grosir, supply resto. Pesan via WhatsApp, kirim Jabodetabek.",
+    path: "/",
+    absoluteTitle: true,
+    image: "/img/hero-udang.webp",
+    keywords: [
+      "seafood segar jakarta",
+      "jual ikan muara angke",
+      "supplier seafood jakarta",
+      "udang vaname segar",
+      "grosir ikan jabodetabek",
+    ],
+  });
+}
 
 export default async function HomePage() {
   const [settings, categories, products, bundles, banners, testimonials, videos, faqs, articles] = await Promise.all([
@@ -54,34 +82,26 @@ export default async function HomePage() {
   const counts = new Map<string, number>();
   for (const p of summaries) if (p.categorySlug) counts.set(p.categorySlug, (counts.get(p.categorySlug) ?? 0) + 1);
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    "@id": `${SITE_URL}/#business`,
-    name: settings.store_name,
-    image: `${SITE_URL}/brand/logo.png`,
-    url: SITE_URL,
-    telephone: `+${settings.whatsapp}`,
-    priceRange: "Rp",
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "TPI Muara Angke Blok A No. 67–70",
-      addressLocality: "Penjaringan, Jakarta Utara",
-      addressRegion: "DKI Jakarta",
-      addressCountry: "ID",
-    },
-    openingHoursSpecification: {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-      opens: settings.hours.open,
-      closes: settings.hours.close,
-    },
-    sameAs: Object.values(settings.socials),
-  };
+  const graph: unknown[] = [
+    localBusinessJsonLd(settings, testimonials),
+    websiteJsonLd(settings),
+    itemListJsonLd(
+      "Best seller seafood Syauqi Fresh",
+      bestSellers.slice(0, 8).map((p, i) => ({
+        name: p.name,
+        url: absoluteUrl(`/produk/${p.slug}`),
+        image: p.image,
+        position: i + 1,
+      })),
+    ),
+  ];
+  if (faqs.length > 0) graph.push(faqPageJsonLd(faqs.slice(0, 8)));
+
+  const jsonLd = { "@context": "https://schema.org", "@graph": graph };
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <JsonLd data={jsonLd} />
 
       {/* 1. Hero */}
       <section className="relative overflow-hidden bg-gradient-to-br from-navy via-brand-900 to-brand-700 text-white">
@@ -128,13 +148,13 @@ export default async function HomePage() {
           <div className="relative mx-auto w-full max-w-md lg:max-w-none">
             <div className="grid grid-cols-[1.25fr_1fr] gap-3 sm:gap-4">
               <div className="relative row-span-2 aspect-[4/5] overflow-hidden rounded-[2rem] shadow-2xl ring-4 ring-white/10">
-                <Image src="/img/hero-udang.webp" alt="Udang segar Syauqi Fresh Seafood" fill priority sizes="(min-width: 1024px) 30vw, 60vw" className="object-cover" />
+                <Image src="/img/hero-udang.webp" alt="Udang vaname segar dari TPI Muara Angke — Syauqi Fresh Seafood" fill priority sizes="(min-width: 1024px) 30vw, 60vw" className="object-cover" />
               </div>
               <div className="relative aspect-square overflow-hidden rounded-[1.5rem] shadow-xl ring-4 ring-white/10">
-                <Image src="/img/hero-kakap.webp" alt="Kakap merah segar" fill priority sizes="(min-width: 1024px) 20vw, 40vw" className="object-cover" />
+                <Image src="/img/hero-kakap.webp" alt="Ikan kakap merah segar siap masak" fill priority sizes="(min-width: 1024px) 20vw, 40vw" className="object-cover" />
               </div>
               <div className="relative aspect-square overflow-hidden rounded-[1.5rem] shadow-xl ring-4 ring-white/10">
-                <Image src="/img/hero-kepiting.webp" alt="Kepiting bakau hidup" fill sizes="(min-width: 1024px) 20vw, 40vw" className="object-cover" />
+                <Image src="/img/hero-kepiting.webp" alt="Kepiting bakau hidup segar Muara Angke" fill sizes="(min-width: 1024px) 20vw, 40vw" className="object-cover" />
               </div>
             </div>
             {heroPrice && settings.show_prices && heroPrice.showPrice && heroPrice.pricePerKg && (
@@ -143,7 +163,9 @@ export default async function HomePage() {
                 className="absolute -bottom-6 left-2 flex animate-float items-center gap-3 rounded-2xl bg-white p-3 pr-5 text-navy shadow-2xl sm:-left-6"
               >
                 <span className="relative size-12 overflow-hidden rounded-xl">
-                  {heroPrice.image && <Image src={heroPrice.image} alt="" fill sizes="48px" className="object-cover" />}
+                  {heroPrice.image && (
+                    <Image src={heroPrice.image} alt={heroPrice.name} fill sizes="48px" className="object-cover" />
+                  )}
                 </span>
                 <span>
                   <span className="block text-[11px] font-semibold uppercase tracking-wide text-emerald-600">● Harga hari ini</span>

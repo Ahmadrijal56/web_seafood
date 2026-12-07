@@ -4,15 +4,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BundleCard } from "@/components/bundle-card";
+import { JsonLd } from "@/components/json-ld";
 import { ProductCard } from "@/components/product-card";
 import { PriceTag, ProductBadges, StockLabel, TypeChip } from "@/components/product-bits";
 import { ProductGallery } from "@/components/product-gallery";
 import { ProductPurchase } from "@/components/product-purchase";
 import { GuaranteeBox } from "@/components/sections";
 import { SectionHeading } from "@/components/ui";
-import { getBundles, getProduct, getProducts, getSettings } from "@/lib/data";
+import { getArticles, getBundles, getProduct, getProducts, getSettings } from "@/lib/data";
 import { toSummary } from "@/lib/product";
-import { SITE_URL } from "@/lib/utils";
+import { absoluteUrl, breadcrumbJsonLd, pageMeta } from "@/lib/seo";
 
 export const revalidate = 300;
 
@@ -21,21 +22,44 @@ export async function generateStaticParams() {
   return products.map((p) => ({ slug: p.slug }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/produk/[slug]">): Promise<Metadata> {
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProduct(slug);
   if (!product) return {};
   const image = product.product_images?.[0]?.url;
-  return {
-    title: product.seo_title ?? product.name,
-    description: product.seo_description ?? product.short_description ?? undefined,
-    openGraph: { images: image ? [{ url: image }] : undefined },
-  };
+  const title =
+    product.seo_title ??
+    `Jual ${product.name}${product.size_label ? ` ${product.size_label}` : ""} Segar Jakarta — Syauqi Fresh`;
+  const description =
+    product.seo_description ??
+    product.short_description ??
+    `Beli ${product.name} segar dari TPI Muara Angke. Harga per kg, packing dingin, kirim Jabodetabek hari ini.`;
+  return pageMeta({
+    title,
+    description,
+    path: `/produk/${product.slug}`,
+    absoluteTitle: true,
+    image,
+    keywords: [
+      `jual ${product.name.toLowerCase()} jakarta`,
+      `${product.name.toLowerCase()} segar`,
+      product.category?.name ? `${product.category.name.toLowerCase()} muara angke` : "seafood muara angke",
+      "syauqi fresh seafood",
+    ],
+  });
 }
 
-export default async function ProductPage({ params }: PageProps<"/produk/[slug]">) {
+export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
-  const [product, settings, all, bundles] = await Promise.all([getProduct(slug), getSettings(), getProducts(), getBundles()]);
+  const [product, settings, all, bundles, articles] = await Promise.all([
+    getProduct(slug),
+    getSettings(),
+    getProducts(),
+    getBundles(),
+    getArticles(),
+  ]);
   if (!product) notFound();
 
   const summary = toSummary(product);
@@ -46,6 +70,7 @@ export default async function ProductPage({ params }: PageProps<"/produk/[slug]"
     .filter((o) => o.kind === "processing")
     .map((o) => ({ id: o.id, label: o.label, extra: o.extra_price }));
   const showPrice = settings.show_prices && product.show_price;
+  const pageUrl = absoluteUrl(`/produk/${product.slug}`);
 
   const related = all
     .filter((p) => p.id !== product.id && p.category_id === product.category_id && p.stock_status !== "out")
@@ -56,39 +81,75 @@ export default async function ProductPage({ params }: PageProps<"/produk/[slug]"
     .slice(0, 4)
     .map(toSummary);
   const bundleWith = bundles.filter((b) => b.bundle_items?.some((i) => i.product_id === product.id));
+  const relatedArticles = articles
+    .filter((a) => {
+      const hay = `${a.title} ${a.excerpt ?? ""} ${a.slug}`.toLowerCase();
+      const needle = product.name.toLowerCase().split(/\s+/).filter((w) => w.length > 3);
+      return needle.some((w) => hay.includes(w));
+    })
+    .slice(0, 3);
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.name,
-    image: images,
-    description: product.description ?? product.short_description,
-    brand: { "@type": "Brand", name: settings.store_name },
-    offers:
-      showPrice && product.price_per_kg
-        ? {
-            "@type": "Offer",
-            url: `${SITE_URL}/produk/${product.slug}`,
-            priceCurrency: "IDR",
-            price: product.price_per_kg,
-            availability: product.stock_status === "out" ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
-            seller: { "@id": `${SITE_URL}/#business` },
-          }
-        : undefined,
+    "@graph": [
+      {
+        "@type": "Product",
+        "@id": `${pageUrl}#product`,
+        name: product.name,
+        image: images,
+        description: product.description ?? product.short_description,
+        sku: product.slug,
+        category: product.category?.name,
+        brand: { "@type": "Brand", name: settings.store_name },
+        url: pageUrl,
+        offers:
+          showPrice && product.price_per_kg
+            ? {
+                "@type": "Offer",
+                url: pageUrl,
+                priceCurrency: "IDR",
+                price: product.price_per_kg,
+                priceValidUntil: new Date(Date.now() + 1000 * 60 * 60 * 24 * 14).toISOString().slice(0, 10),
+                availability: product.stock_status === "out" ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+                itemCondition: "https://schema.org/NewCondition",
+                seller: { "@id": `${absoluteUrl()}/#business` },
+              }
+            : {
+                "@type": "Offer",
+                url: pageUrl,
+                availability: product.stock_status === "out" ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+                seller: { "@id": `${absoluteUrl()}/#business` },
+              },
+      },
+      breadcrumbJsonLd([
+        { name: "Beranda", path: "/" },
+        { name: "Produk", path: "/produk" },
+        ...(product.category
+          ? [{ name: product.category.name, path: `/produk?kategori=${product.category.slug}` }]
+          : []),
+        { name: product.name, path: `/produk/${product.slug}` },
+      ]),
+    ],
   };
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <JsonLd data={jsonLd} />
       <div className="container-page pb-16 pt-4 sm:pt-6">
         <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-1 text-xs text-slate-500">
-          <Link href="/" className="hover:text-navy">Beranda</Link>
+          <Link href="/" className="hover:text-navy">
+            Beranda
+          </Link>
           <ChevronRight className="size-3" />
-          <Link href="/produk" className="hover:text-navy">Produk</Link>
+          <Link href="/produk" className="hover:text-navy">
+            Produk
+          </Link>
           {product.category && (
             <>
               <ChevronRight className="size-3" />
-              <Link href={`/produk?kategori=${product.category.slug}`} className="hover:text-navy">{product.category.name}</Link>
+              <Link href={`/produk?kategori=${product.category.slug}`} className="hover:text-navy">
+                {product.category.name}
+              </Link>
             </>
           )}
           <ChevronRight className="size-3" />
@@ -163,6 +224,21 @@ export default async function ProductPage({ params }: PageProps<"/produk/[slug]"
                   {product.cooking_tips.split("\n").map((tip) => (
                     <li key={tip} className="flex gap-2">
                       <span className="text-coral">•</span> {tip}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {relatedArticles.length > 0 && (
+              <section className="mt-8 rounded-3xl border border-slate-100 bg-ice/60 p-5">
+                <h2 className="text-lg font-bold text-navy">Artikel terkait {product.name}</h2>
+                <ul className="mt-3 space-y-2">
+                  {relatedArticles.map((a) => (
+                    <li key={a.id}>
+                      <Link href={`/artikel/${a.slug}`} className="text-sm font-semibold text-brand-700 hover:text-brand-800 hover:underline">
+                        {a.title}
+                      </Link>
                     </li>
                   ))}
                 </ul>

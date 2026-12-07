@@ -1,16 +1,22 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { JsonLd } from "@/components/json-ld";
 import { PageHero } from "@/components/page-hero";
 import { LocationSection, ProcessSteps, WhyUs } from "@/components/sections";
 import { SectionHeading } from "@/components/ui";
 import { getSettings } from "@/lib/data";
+import { absoluteUrl, breadcrumbJsonLd, pageMeta } from "@/lib/seo";
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "Tentang Kami",
-  description: "Cerita Syauqi Fresh Seafood — lapak seafood di TPI Muara Angke sejak 2021.",
-};
+export const metadata: Metadata = pageMeta({
+  title: "Tentang Syauqi Fresh Seafood — Lapak TPI Muara Angke",
+  description:
+    "Cerita Syauqi Fresh Seafood sejak 2021: lapak di TPI Muara Angke Blok A 67–70, belanja lelang subuh, kirim seafood segar ke rumah & resto se-Jabodetabek.",
+  path: "/tentang",
+  image: "/img/lapak-hidup.webp",
+  keywords: ["tentang syauqi fresh", "lapak tpi muara angke", "pedagang seafood jakarta utara"],
+});
 
 const TIMELINE = [
   { year: "2021", text: "Membuka lapak di TPI Muara Angke Blok A, melayani pembeli eceran setiap subuh." },
@@ -21,8 +27,27 @@ const TIMELINE = [
 
 export default async function AboutPage() {
   const settings = await getSettings();
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      breadcrumbJsonLd([
+        { name: "Beranda", path: "/" },
+        { name: "Tentang Kami", path: "/tentang" },
+      ]),
+      {
+        "@type": "AboutPage",
+        name: `Tentang ${settings.store_name}`,
+        url: absoluteUrl("/tentang"),
+        description: settings.tagline,
+        mainEntity: { "@id": `${absoluteUrl()}/#business` },
+      },
+    ],
+  };
+
   return (
     <>
+      <JsonLd data={jsonLd} />
       <PageHero
         crumbs={[{ label: "Tentang Kami" }]}
         title={`Dari lapak TPI, melayani sejak ${settings.trust.since}`}
@@ -58,10 +83,10 @@ export default async function AboutPage() {
         </div>
         <div className="grid grid-cols-2 gap-3 sm:gap-4">
           {[
-            ["/img/lapak-hidup.webp", "Ikan hidup di kolam lapak"],
-            ["/img/lapak-bawal.webp", "Bawal putih di lapak"],
-            ["/img/lapak-selar.webp", "Selar kuning segar"],
-            ["/img/proses-packing.webp", "Packing styrofoam + es"],
+            ["/img/lapak-hidup.webp", "Ikan hidup di kolam lapak Syauqi Fresh Seafood Muara Angke"],
+            ["/img/lapak-bawal.webp", "Bawal putih segar di lapak TPI Muara Angke"],
+            ["/img/lapak-selar.webp", "Selar kuning segar hasil lelang pagi"],
+            ["/img/proses-packing.webp", "Packing seafood styrofoam plus es curah untuk pengiriman"],
           ].map(([src, alt], i) => (
             <div key={src} className={`relative aspect-[4/5] overflow-hidden rounded-3xl shadow-lg ${i % 2 ? "translate-y-6" : ""}`}>
               <Image src={src!} alt={alt!} fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover" />

@@ -8,6 +8,7 @@ import { Header } from "@/components/header";
 import { StoreProvider } from "@/components/store-provider";
 import { getProducts, getSettings } from "@/lib/data";
 import { toSummary } from "@/lib/product";
+import { DEFAULT_OG_IMAGE } from "@/lib/seo";
 import { SITE_URL } from "@/lib/utils";
 import "./globals.css";
 
@@ -17,27 +18,75 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-const noindex = process.env.NEXT_PUBLIC_NOINDEX !== "false";
+const noindex = process.env.NEXT_PUBLIC_NOINDEX === "true";
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSettings();
-  const title = `${settings.store_name} — Seafood Segar TPI Muara Angke`;
+  const title = `${settings.store_name} — Seafood & Ikan Tawar Segar TPI Muara Angke`;
   const description =
-    "Supplier fresh & frozen seafood langsung dari TPI Muara Angke, Jakarta Utara. Ikan, udang, kepiting, cumi & kerang. Eceran & grosir, supply resto & ekspor. Pesan mudah via WhatsApp.";
+    "Jual seafood & ikan tawar segar dari TPI Muara Angke, Jakarta Utara. Udang, kakap, nila, gurame, patin, kepiting, cumi & kerang. Eceran & grosir, supply resto. Pesan via WhatsApp, kirim Jabodetabek.";
+  const verification: Metadata["verification"] = {};
+  if (process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION) {
+    verification.google = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
+  }
+
   return {
     metadataBase: new URL(SITE_URL),
     title: { default: title, template: `%s | ${settings.store_name}` },
     description,
     applicationName: settings.store_name,
+    keywords: [
+      "seafood segar jakarta",
+      "jual ikan tawar jakarta",
+      "supplier seafood muara angke",
+      "udang vaname segar",
+      "ikan nila gurame patin",
+      "kepiting bakau hidup",
+      "grosir ikan jakarta",
+      "syauqi fresh seafood",
+      "kirim seafood jabodetabek",
+      "tpi muara angke",
+    ],
+    authors: [{ name: settings.store_name, url: SITE_URL }],
+    creator: settings.store_name,
+    publisher: settings.store_name,
+    // Jangan set canonical di layout — tiap halaman harus punya URL kanonis sendiri.
     openGraph: {
       type: "website",
       locale: "id_ID",
+      url: SITE_URL,
       siteName: settings.store_name,
       title,
       description,
+      images: [{ url: DEFAULT_OG_IMAGE, alt: title }],
     },
-    twitter: { card: "summary_large_image", title, description },
-    robots: noindex ? { index: false, follow: false } : { index: true, follow: true },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [DEFAULT_OG_IMAGE],
+    },
+    robots: noindex
+      ? { index: false, follow: false }
+      : {
+          index: true,
+          follow: true,
+          googleBot: {
+            index: true,
+            follow: true,
+            "max-image-preview": "large",
+            "max-snippet": -1,
+            "max-video-preview": -1,
+          },
+        },
+    category: "shopping",
+    verification: Object.keys(verification).length ? verification : undefined,
+    other: {
+      "geo.region": "ID-JK",
+      "geo.placename": "Jakarta Utara",
+      "geo.position": "-6.1065;106.7752",
+      ICBM: "-6.1065, 106.7752",
+    },
   };
 }
 

@@ -3,17 +3,22 @@ import { Clock, Refrigerator, Snowflake, ThermometerSnowflake, Truck } from "luc
 import type { Metadata } from "next";
 import { FaqList } from "@/components/faq-list";
 import { WhatsAppIcon } from "@/components/icons";
+import { JsonLd } from "@/components/json-ld";
 import { OpenStatus } from "@/components/open-status";
 import { PageHero } from "@/components/page-hero";
 import { SectionHeading, buttonClass } from "@/components/ui";
 import { getFaqs, getSettings, getShippingAreas } from "@/lib/data";
+import { breadcrumbJsonLd, faqPageJsonLd, pageMeta } from "@/lib/seo";
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "FAQ & Info Pengiriman",
-  description: "Pertanyaan umum, area & ongkir pengiriman, jam operasional, dan cara menyimpan seafood.",
-};
+export const metadata: Metadata = pageMeta({
+  title: "FAQ & Info Pengiriman Seafood Jakarta",
+  description:
+    "Pertanyaan umum seputar order seafood Syauqi Fresh: area & ongkir Jabodetabek, jam operasional TPI Muara Angke, cara simpan ikan & udang agar tetap segar.",
+  path: "/faq",
+  keywords: ["ongkir seafood jakarta", "cara simpan udang", "jam buka muara angke", "faq syauqi fresh"],
+});
 
 const STORAGE_TIPS = [
   { icon: Refrigerator, title: "Kulkas (0–4°C)", text: "Ikan & udang segar tahan 1–2 hari. Simpan di rak paling bawah dalam wadah tertutup." },
@@ -23,8 +28,21 @@ const STORAGE_TIPS = [
 
 export default async function FaqPage() {
   const [faqs, settings, areas] = await Promise.all([getFaqs(), getSettings(), getShippingAreas()]);
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      breadcrumbJsonLd([
+        { name: "Beranda", path: "/" },
+        { name: "FAQ & Pengiriman", path: "/faq" },
+      ]),
+      faqPageJsonLd(faqs),
+    ],
+  };
+
   return (
     <>
+      <JsonLd data={jsonLd} />
       <PageHero crumbs={[{ label: "FAQ & Pengiriman" }]} title="FAQ & info pengiriman" description="Semua yang perlu Anda tahu sebelum memesan." />
 
       <section className="container-page grid gap-10 py-12 sm:py-16 lg:grid-cols-[1.3fr_1fr]">

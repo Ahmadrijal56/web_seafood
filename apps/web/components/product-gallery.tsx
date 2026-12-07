@@ -47,7 +47,7 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
               )}
               aria-label={`Lihat foto ${i + 1}`}
             >
-              <Image src={src} alt="" fill sizes="80px" className="object-cover" />
+              <Image src={src} alt={`${name} thumbnail ${i + 1}`} fill sizes="80px" className="object-cover" />
             </button>
           ))}
         </div>

@@ -1,20 +1,45 @@
 import type { Metadata } from "next";
 import { ArticleCard } from "@/components/article-card";
+import { JsonLd } from "@/components/json-ld";
 import { PageHero } from "@/components/page-hero";
 import { getArticles } from "@/lib/data";
+import { absoluteUrl, breadcrumbJsonLd, itemListJsonLd, pageMeta } from "@/lib/seo";
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "Artikel & Berita",
-  description: "Berita lapak, resep masak seafood, dan tips menyimpan hasil laut dari Syauqi Fresh Seafood Muara Angke.",
-};
+export const metadata: Metadata = pageMeta({
+  title: "Artikel, Resep & Berita Seafood",
+  description:
+    "Berita lapak Muara Angke, resep ikan tawar & seafood, tips beli udang/ikan segar di Jakarta dari Syauqi Fresh Seafood.",
+  path: "/artikel",
+  keywords: ["resep seafood", "tips beli ikan segar", "berita muara angke", "resep udang", "cara menyimpan seafood"],
+});
 
 export default async function ArtikelPage() {
   const articles = await getArticles();
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      breadcrumbJsonLd([
+        { name: "Beranda", path: "/" },
+        { name: "Artikel", path: "/artikel" },
+      ]),
+      itemListJsonLd(
+        "Artikel Syauqi Fresh Seafood",
+        articles.slice(0, 30).map((a, i) => ({
+          name: a.title,
+          url: absoluteUrl(`/artikel/${a.slug}`),
+          image: a.cover_image_url,
+          position: i + 1,
+        })),
+      ),
+    ],
+  };
+
   return (
     <>
+      <JsonLd data={jsonLd} />
       <PageHero
         crumbs={[{ label: "Artikel & Berita" }]}
         title="Artikel, resep & tips seafood"

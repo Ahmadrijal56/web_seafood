@@ -37,21 +37,23 @@ export function Footer({ settings }: { settings: StoreSettings }) {
         <div>
           <h3 className="text-sm font-bold uppercase tracking-wider text-white">Belanja</h3>
           <ul className="mt-4 space-y-2.5 text-sm">
-            <li><Link href="/produk" className="hover:text-white">Semua Produk</Link></li>
-            <li><Link href="/produk?kategori=ikan" className="hover:text-white">Ikan Laut</Link></li>
-            <li><Link href="/produk?kategori=udang" className="hover:text-white">Udang &amp; Lobster</Link></li>
-            <li><Link href="/produk?kategori=kepiting" className="hover:text-white">Kepiting</Link></li>
-            <li><Link href="/paket" className="hover:text-white">Paket Hemat</Link></li>
+            <li><Link href="/produk" className="hover:text-white">Katalog seafood segar</Link></li>
+            <li><Link href="/produk?kategori=ikan" className="hover:text-white">Jual ikan laut segar</Link></li>
+            <li><Link href="/produk?kategori=udang" className="hover:text-white">Jual udang &amp; lobster</Link></li>
+            <li><Link href="/produk?kategori=kepiting" className="hover:text-white">Jual kepiting bakau</Link></li>
+            <li><Link href="/produk?kategori=cumi" className="hover:text-white">Jual cumi &amp; sotong</Link></li>
+            <li><Link href="/produk?kategori=kerang" className="hover:text-white">Jual kerang hijau</Link></li>
+            <li><Link href="/paket" className="hover:text-white">Paket hemat seafood</Link></li>
           </ul>
         </div>
         <div>
           <h3 className="text-sm font-bold uppercase tracking-wider text-white">Info</h3>
           <ul className="mt-4 space-y-2.5 text-sm">
-            <li><Link href="/tentang" className="hover:text-white">Tentang Kami</Link></li>
-            <li><Link href="/artikel" className="hover:text-white">Artikel &amp; Berita</Link></li>
-            <li><Link href="/resto-ekspor" className="hover:text-white">Supply Resto &amp; Ekspor</Link></li>
-            <li><Link href="/testimoni" className="hover:text-white">Testimoni &amp; Galeri</Link></li>
-            <li><Link href="/faq" className="hover:text-white">FAQ &amp; Pengiriman</Link></li>
+            <li><Link href="/tentang" className="hover:text-white">Tentang lapak Muara Angke</Link></li>
+            <li><Link href="/artikel" className="hover:text-white">Artikel, resep &amp; tips</Link></li>
+            <li><Link href="/resto-ekspor" className="hover:text-white">Supplier resto &amp; ekspor</Link></li>
+            <li><Link href="/testimoni" className="hover:text-white">Testimoni &amp; galeri</Link></li>
+            <li><Link href="/faq" className="hover:text-white">FAQ, ongkir &amp; pengiriman</Link></li>
           </ul>
         </div>
         <div>

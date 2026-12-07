@@ -37,7 +37,7 @@ export function ArticleCard({ article, className, priority }: { article: Article
         </Link>
         {article.excerpt && <p className="line-clamp-2 flex-1 text-sm leading-relaxed text-slate-600">{article.excerpt}</p>}
         <Link href={`/artikel/${article.slug}`} className="mt-1 text-sm font-bold text-brand-600 hover:text-brand-700">
-          Baca selengkapnya
+          Baca: {article.title.length > 42 ? `${article.title.slice(0, 42)}…` : article.title}
         </Link>
       </div>
     </article>
