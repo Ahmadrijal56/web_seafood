@@ -152,8 +152,8 @@ export function localBusinessJsonLd(settings: StoreSettings, testimonials?: Test
     openingHoursSpecification: {
       "@type": "OpeningHoursSpecification",
       dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-      opens: settings.hours.open,
-      closes: settings.hours.close,
+      opens: "00:00",
+      closes: "23:59",
     },
     areaServed: [
       { "@type": "City", name: "Jakarta" },

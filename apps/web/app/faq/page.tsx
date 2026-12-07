@@ -1,10 +1,9 @@
-import { describeDays, formatRupiah, waLink } from "@sfs/shared";
-import { Clock, Refrigerator, Snowflake, ThermometerSnowflake, Truck } from "lucide-react";
+import { formatRupiah, waLink } from "@sfs/shared";
+import { Refrigerator, Snowflake, ThermometerSnowflake, Truck } from "lucide-react";
 import type { Metadata } from "next";
 import { FaqList } from "@/components/faq-list";
 import { WhatsAppIcon } from "@/components/icons";
 import { JsonLd } from "@/components/json-ld";
-import { OpenStatus } from "@/components/open-status";
 import { PageHero } from "@/components/page-hero";
 import { SectionHeading, buttonClass } from "@/components/ui";
 import { getFaqs, getSettings, getShippingAreas } from "@/lib/data";
@@ -15,9 +14,9 @@ export const revalidate = 300;
 export const metadata: Metadata = pageMeta({
   title: "FAQ & Info Pengiriman Seafood Jakarta",
   description:
-    "Pertanyaan umum seputar order seafood Syauqi Fresh: area & ongkir Jabodetabek, jam operasional TPI Muara Angke, cara simpan ikan & udang agar tetap segar.",
+    "Pertanyaan umum seputar order seafood Syauqi Fresh: area & ongkir Jabodetabek, cara simpan ikan & udang agar tetap segar.",
   path: "/faq",
-  keywords: ["ongkir seafood jakarta", "cara simpan udang", "jam buka muara angke", "faq syauqi fresh"],
+  keywords: ["ongkir seafood jakarta", "cara simpan udang", "faq syauqi fresh"],
 });
 
 const STORAGE_TIPS = [
@@ -82,16 +81,6 @@ export default async function FaqPage() {
               </tbody>
             </table>
             <p className="mt-3 text-xs text-slate-500">Ambil sendiri di lapak TPI: gratis.</p>
-          </div>
-
-          <div className="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm">
-            <h2 className="flex items-center gap-2 text-lg font-bold text-navy">
-              <Clock className="size-5 text-brand-600" /> Jam operasional
-            </h2>
-            <p className="mt-2 text-slate-600">
-              {describeDays(settings.hours.days)}, {settings.hours.open}–{settings.hours.close} WIB
-            </p>
-            <OpenStatus hours={settings.hours} className="mt-3" />
             <a href={waLink(settings.whatsapp)} target="_blank" rel="noopener" className={buttonClass("wa", "md", "mt-5 w-full")}>
               <WhatsAppIcon size={18} /> Tanya penjual
             </a>

@@ -42,7 +42,7 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   today_price_note: "Harga mengikuti hasil lelang TPI pagi ini",
   legal: { nib: "", halal: "", other: "" },
   pixels: { ga4: "", meta: "", tiktok: "" },
-  announcement: "🚚 Order sebelum jam 12.00 — dikirim hari ini se-Jabodetabek",
+  announcement: "🛒 Pesan kapan saja via website & WhatsApp — kirim se-Jabodetabek",
 };
 
 export type SettingKey = keyof StoreSettings;

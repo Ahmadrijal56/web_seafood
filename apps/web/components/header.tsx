@@ -8,7 +8,6 @@ import { useCart } from "@/lib/cart";
 import { cn } from "@/lib/utils";
 import { WhatsAppIcon } from "./icons";
 import { Logo } from "./logo";
-import { OpenStatus } from "./open-status";
 import { useStore } from "./store-provider";
 import { waLink } from "@sfs/shared";
 
@@ -86,7 +85,6 @@ export function Header() {
             ))}
           </nav>
           <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2 lg:ml-2">
-            <OpenStatus hours={settings.hours} className="hidden 2xl:inline-flex" />
             <a
               href={waLink(settings.whatsapp)}
               target="_blank"
@@ -136,9 +134,6 @@ export function Header() {
                   {item.label}
                 </Link>
               ))}
-              <div className="px-3 pt-3">
-                <OpenStatus hours={settings.hours} />
-              </div>
             </div>
           </nav>
         )}

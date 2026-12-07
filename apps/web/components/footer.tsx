@@ -1,5 +1,5 @@
-import { describeDays, waLink, type StoreSettings } from "@sfs/shared";
-import { Clock, MapPin, Phone } from "lucide-react";
+import { waLink, type StoreSettings } from "@sfs/shared";
+import { MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import { InstagramIcon, TikTokIcon, WhatsAppIcon, YouTubeIcon } from "./icons";
 import { Logo } from "./logo";
@@ -62,10 +62,6 @@ export function Footer({ settings }: { settings: StoreSettings }) {
             <li className="flex gap-3">
               <MapPin className="mt-0.5 size-4 shrink-0 text-cyan" />
               <a href={settings.maps_url} target="_blank" rel="noopener" className="hover:text-white">{settings.address}</a>
-            </li>
-            <li className="flex gap-3">
-              <Clock className="mt-0.5 size-4 shrink-0 text-cyan" />
-              <span>{describeDays(settings.hours.days)}, {settings.hours.open}–{settings.hours.close} WIB</span>
             </li>
             <li className="flex gap-3">
               <Phone className="mt-0.5 size-4 shrink-0 text-cyan" />

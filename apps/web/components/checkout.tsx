@@ -222,7 +222,7 @@ export function Checkout({ areas }: { areas: ShippingArea[] }) {
             <div className="mt-4 flex gap-3 rounded-2xl bg-ice p-4 text-sm text-slate-700">
               <MapPin className="size-5 shrink-0 text-brand-600" />
               <span>
-                Ambil di <b>{settings.address}</b>. Buka {settings.hours.open}–{settings.hours.close} WIB.
+                Ambil di <b>{settings.address}</b>.
               </span>
             </div>
           )}

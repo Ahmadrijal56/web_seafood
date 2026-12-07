@@ -1,9 +1,8 @@
-import { describeDays, waLink, type StoreSettings } from "@sfs/shared";
-import { Anchor, BadgeCheck, Clock, MapPin, Navigation, Scale, ShieldCheck, Snowflake, Truck } from "lucide-react";
+import { waLink, type StoreSettings } from "@sfs/shared";
+import { Anchor, BadgeCheck, MapPin, Navigation, Scale, ShieldCheck, Snowflake, Truck } from "lucide-react";
 import Image from "next/image";
 import { Bubbles, Wave } from "./decor";
 import { WhatsAppIcon } from "./icons";
-import { OpenStatus } from "./open-status";
 import { SectionHeading, buttonClass } from "./ui";
 
 export function WhyUs({ settings }: { settings: StoreSettings }) {
@@ -135,16 +134,6 @@ export function LocationSection({ settings }: { settings: StoreSettings }) {
                 <p className="text-sm text-slate-600">{settings.address}</p>
               </div>
             </li>
-            <li className="flex gap-4">
-              <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600"><Clock className="size-5" /></span>
-              <div>
-                <p className="font-bold text-navy">Jam operasional</p>
-                <p className="text-sm text-slate-600">
-                  {describeDays(settings.hours.days)}, {settings.hours.open}–{settings.hours.close} WIB
-                </p>
-                <OpenStatus hours={settings.hours} className="mt-2" />
-              </div>
-            </li>
             {settings.legal.nib ? (
               <li className="flex gap-4">
                 <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600"><BadgeCheck className="size-5" /></span>
@@ -185,9 +174,9 @@ export function ClosingCta({ settings }: { settings: StoreSettings }) {
       <Bubbles />
       <div className="container-page relative flex flex-col items-center py-14 text-center sm:py-20">
         <p className="text-sm font-bold uppercase tracking-[0.2em] text-cyan">Tangkapan hari ini menunggu</p>
-        <h2 className="mt-3 max-w-3xl text-3xl font-extrabold leading-tight sm:text-5xl">Pesan sekarang, dikirim hari ini.</h2>
+        <h2 className="mt-3 max-w-3xl text-3xl font-extrabold leading-tight sm:text-5xl">Pesan kapan saja, kami proses.</h2>
         <p className="mt-4 max-w-xl text-brand-100/90">
-          Order sebelum jam 12.00 WIB, seafood segar sampai di dapur Anda hari ini juga.
+          Order 24 jam via website atau WhatsApp. Seafood segar dikirim sesuai jadwal ke dapur Anda se-Jabodetabek.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <a href="/produk" className={buttonClass("coral", "lg")}>Belanja Sekarang</a>

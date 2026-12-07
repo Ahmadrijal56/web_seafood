@@ -69,7 +69,8 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
       </Card>
 
       <div className="space-y-6">
-        <Card title="Jam operasional">
+        <Card title="Jam operasional lapak">
+          <p className="mb-4 text-xs text-slate-500">Hanya untuk referensi internal. Website tetap menerima pesanan 24 jam.</p>
           <div className="grid grid-cols-2 gap-4">
             <Field label="Buka">
               <input type="time" className="input" value={form.hours.open} onChange={(e) => setIn("hours", "open", e.target.value)} />

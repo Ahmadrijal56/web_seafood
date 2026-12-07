@@ -11,7 +11,7 @@ export default async function SettingsPage() {
   const { data } = await supabase.from("settings").select("key, value");
   return (
     <div>
-      <PageHeader title="Pengaturan Toko" description="Informasi yang tampil di seluruh website: kontak, jam buka, ongkir, sosial media, dan lainnya." />
+      <PageHeader title="Pengaturan Toko" description="Informasi yang tampil di seluruh website: kontak, ongkir, sosial media, dan lainnya. Pesanan online diterima 24 jam." />
       <SettingsForm settings={mergeSettings(data)} />
     </div>
   );
