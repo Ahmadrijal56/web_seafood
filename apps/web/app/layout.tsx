@@ -36,6 +36,16 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: title, template: `%s | ${settings.store_name}` },
     description,
     applicationName: settings.store_name,
+    icons: {
+      icon: [
+        { url: "/favicon.ico", sizes: "48x48" },
+        { url: "/favicon-48.png", type: "image/png", sizes: "48x48" },
+        { url: "/favicon.png", type: "image/png", sizes: "96x96" },
+        { url: "/brand/icon.png", type: "image/png", sizes: "512x512" },
+      ],
+      shortcut: ["/favicon.ico"],
+      apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+    },
     keywords: [
       "seafood segar jakarta",
       "jual ikan tawar jakarta",
