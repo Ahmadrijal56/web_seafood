@@ -69,7 +69,7 @@ export function Header() {
         )}
       >
         <div className="container-page flex h-16 items-center gap-3 lg:h-[72px] lg:gap-4">
-          <Logo className="h-11 shrink-0 lg:h-12" />
+          <Logo className="h-12 lg:h-14" />
           <nav className="ml-2 hidden min-w-0 flex-1 items-center justify-end gap-0.5 lg:flex xl:ml-4 xl:justify-center xl:gap-1" aria-label="Navigasi utama">
             {NAV.map((item) => (
               <Link
