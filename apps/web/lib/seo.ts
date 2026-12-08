@@ -125,8 +125,8 @@ export function localBusinessJsonLd(settings: StoreSettings, testimonials?: Test
     "@type": "SeafoodStore",
     "@id": `${SITE_URL}/#business`,
     name: settings.store_name,
-    alternateName: ["Syauqi Fresh", "Seafood Muara Angke"],
-    image: [`${SITE_URL}/brand/logo.png`, `${SITE_URL}/img/hero-udang.webp`],
+    alternateName: ["Syauqi Fresh", "Syauqi Fresh Seafood Muara Angke", "Seafood Muara Angke"],
+    image: [`${SITE_URL}/brand/logo.png`, `${SITE_URL}/brand/icon.png`, `${SITE_URL}/img/hero-udang.webp`],
     logo: `${SITE_URL}/brand/logo.png`,
     url: SITE_URL,
     telephone: `+${settings.whatsapp}`,
@@ -134,7 +134,15 @@ export function localBusinessJsonLd(settings: StoreSettings, testimonials?: Test
     currenciesAccepted: "IDR",
     paymentAccepted: "Cash, Bank Transfer, E-Wallet",
     description:
-      "Supplier seafood dan ikan tawar segar dari TPI Muara Angke: udang, ikan laut, nila, gurame, patin, kepiting, cumi, kerang. Eceran & grosir Jakarta, kirim Jabodetabek.",
+      "Syauqi Fresh Seafood — supplier seafood dan ikan tawar segar dari TPI Muara Angke, Penjaringan, Jakarta Utara: udang vaname, ikan laut, nila, gurame, patin, kepiting bakau, cumi, kerang. Eceran & grosir, supply resto, kirim Jabodetabek.",
+    knowsAbout: [
+      "Seafood segar Jakarta",
+      "Ikan tawar Muara Angke",
+      "Udang vaname",
+      "Kepiting bakau",
+      "Supply resto seafood",
+      "Grosir ikan Jabodetabek",
+    ],
     address: {
       "@type": "PostalAddress",
       streetAddress: "TPI Muara Angke Blok A No. 67–70",
@@ -213,34 +221,46 @@ export function itemListJsonLd(
 
 const CATEGORY_SEO: Record<string, { title: string; description: string; keywords: string[] }> = {
   ikan: {
-    title: "Jual Ikan Laut Segar Jakarta — Kakap, Kerapu, Bawal",
+    title: "Jual Ikan Laut Segar Jakarta — Kakap, Kerapu, Bawal | Syauqi Fresh",
     description:
-      "Beli ikan laut segar dari TPI Muara Angke: kakap merah, kerapu, bawal, tongkol, kembung, selar. Harga per kg, siap dibersihkan, kirim Jabodetabek hari ini.",
-    keywords: ["jual ikan laut jakarta", "ikan kakap segar", "ikan kerapu jakarta", "supplier ikan muara angke"],
+      "Beli ikan laut segar dari TPI Muara Angke di Syauqi Fresh Seafood: kakap merah, kerapu, bawal, tongkol, kembung, selar. Harga per kg, siap dibersihkan, kirim Jabodetabek hari ini.",
+    keywords: [
+      "jual ikan laut jakarta",
+      "ikan kakap segar muara angke",
+      "ikan kerapu jakarta",
+      "supplier ikan muara angke",
+      "syauqi fresh seafood",
+    ],
   },
   udang: {
-    title: "Jual Udang & Lobster Segar Jakarta — Vaname, Windu",
+    title: "Jual Udang & Lobster Segar Jakarta — Vaname, Windu | Syauqi Fresh",
     description:
-      "Udang vaname, windu, tiger jumbo, dan lobster segar dari Muara Angke. Grosir & eceran, harga per kg, packing es dingin, kirim se-Jabodetabek.",
-    keywords: ["jual udang vaname jakarta", "udang windu segar", "lobster jakarta", "grosir udang muara angke"],
+      "Udang vaname, windu, tiger jumbo, dan lobster segar dari Muara Angke di Syauqi Fresh. Grosir & eceran, harga per kg, packing es dingin, kirim se-Jabodetabek.",
+    keywords: [
+      "jual udang vaname jakarta",
+      "udang windu segar",
+      "lobster jakarta muara angke",
+      "grosir udang muara angke",
+      "syauqi fresh seafood",
+    ],
   },
   kepiting: {
-    title: "Jual Kepiting Bakau & Rajungan Segar Jakarta",
+    title: "Jual Kepiting Bakau & Rajungan Segar Jakarta | Syauqi Fresh",
     description:
-      "Kepiting bakau hidup dan rajungan segar dari TPI Muara Angke. Cocok saus tiram & black pepper. Order via WhatsApp, kirim hari ini.",
-    keywords: ["jual kepiting bakau jakarta", "kepiting hidup", "rajungan segar", "supplier kepiting"],
+      "Kepiting bakau hidup dan rajungan segar dari TPI Muara Angke — Syauqi Fresh Seafood. Cocok saus tiram & black pepper. Order via WhatsApp, kirim hari ini.",
+    keywords: ["jual kepiting bakau jakarta", "kepiting hidup muara angke", "rajungan segar", "supplier kepiting jakarta"],
   },
   cumi: {
-    title: "Jual Cumi & Sotong Segar Jakarta",
+    title: "Jual Cumi & Sotong Segar Jakarta | Syauqi Fresh Seafood",
     description:
-      "Cumi segar, cumi jumbo, dan sotong dari Muara Angke. Siap goreng tepung, bakar, atau tumis. Harga per kg, grosir resto tersedia.",
-    keywords: ["jual cumi segar jakarta", "sotong segar", "cumi jumbo", "grosir cumi"],
+      "Cumi segar, cumi jumbo, dan sotong dari Muara Angke. Siap goreng tepung, bakar, atau tumis. Harga per kg, grosir resto tersedia di Syauqi Fresh.",
+    keywords: ["jual cumi segar jakarta", "sotong segar muara angke", "cumi jumbo", "grosir cumi jakarta"],
   },
   kerang: {
-    title: "Jual Kerang Hijau & Kerang Dara Segar Jakarta",
+    title: "Jual Kerang Hijau & Kerang Dara Segar Jakarta | Syauqi Fresh",
     description:
-      "Kerang hijau dan kerang dara segar dari Muara Angke. Cocok rebus, saus padang, atau bakar. Kirim dingin se-Jabodetabek.",
-    keywords: ["jual kerang hijau jakarta", "kerang dara segar", "kerang muara angke"],
+      "Kerang hijau dan kerang dara segar dari Muara Angke. Cocok rebus, saus padang, atau bakar. Kirim dingin se-Jabodetabek dari Syauqi Fresh Seafood.",
+    keywords: ["jual kerang hijau jakarta", "kerang dara segar", "kerang muara angke", "syauqi fresh seafood"],
   },
 };
 

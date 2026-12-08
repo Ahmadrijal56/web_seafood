@@ -7,10 +7,35 @@
  *
  * Hasil: supabase/seed/images/** dan apps/{web,cms}/public/brand, apps/web/public/img
  */
-import { copyFile, mkdir, readdir } from "node:fs/promises";
+import { copyFile, mkdir, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+
+/** Pack PNG buffers (square) into a multi-size .ico (PNG-compressed entries). */
+function encodeIco(pngs: Buffer[]): Buffer {
+  const count = pngs.length;
+  let offset = 6 + 16 * count;
+  const entries: Buffer[] = [];
+  for (const png of pngs) {
+    const w = png.readUInt32BE(16);
+    const h = png.readUInt32BE(20);
+    const entry = Buffer.alloc(16);
+    entry.writeUInt8(w >= 256 ? 0 : w, 0);
+    entry.writeUInt8(h >= 256 ? 0 : h, 1);
+    entry.writeUInt16LE(1, 4); // color planes
+    entry.writeUInt16LE(32, 6); // bits per pixel
+    entry.writeUInt32LE(png.length, 8);
+    entry.writeUInt32LE(offset, 12);
+    offset += png.length;
+    entries.push(entry);
+  }
+  const header = Buffer.alloc(6);
+  header.writeUInt16LE(0, 0);
+  header.writeUInt16LE(1, 2); // icon type
+  header.writeUInt16LE(count, 4);
+  return Buffer.concat([header, ...entries, ...pngs]);
+}
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "../..");
@@ -123,17 +148,36 @@ async function processBrand() {
     .png({ compressionLevel: 9 })
     .toFile(path.join(brand, "logo-white.png"));
 
-  // Ikon: bagian ikan + udang (atas logo) di atas lingkaran putih.
+  // Ikon Google-friendly: mark ikan+udang putih di atas navy solid (kontras tinggi di SERP).
+  // Latar putih + line tipis sering tampil sebagai globe default di Google Search.
   const markArea = await sharp(transparent).extract({ left: 195, top: 180, width: 350, height: 228 }).png().toBuffer();
-  const mark = await sharp(markArea).trim({ threshold: 1 }).png().toBuffer();
-  const markResized = await sharp(mark).resize(360, 360, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).toBuffer();
-  const circle = Buffer.from(
-    `<svg width="512" height="512"><circle cx="256" cy="256" r="256" fill="#ffffff"/></svg>`,
+  const mark = await sharp(markArea).trim({ threshold: 1 }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  for (let i = 0; i < mark.data.length; i += 4) {
+    if (mark.data[i + 3] < 12) continue;
+    mark.data[i] = 255;
+    mark.data[i + 1] = 255;
+    mark.data[i + 2] = 255;
+  }
+  const markWhite = await sharp(mark.data, { raw: { width: mark.info.width, height: mark.info.height, channels: 4 } })
+    .png()
+    .toBuffer();
+  const markResized = await sharp(markWhite)
+    .resize(340, 340, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .toBuffer();
+  const square = Buffer.from(
+    `<svg width="512" height="512"><rect width="512" height="512" rx="96" fill="#0A2A4A"/></svg>`,
   );
-  const icon = await sharp(circle).composite([{ input: markResized, gravity: "center" }]).png().toBuffer();
+  const icon = await sharp(square).composite([{ input: markResized, gravity: "center" }]).png().toBuffer();
   await sharp(icon).toFile(path.join(brand, "icon.png"));
-  await sharp(icon).resize(180, 180).flatten({ background: "#ffffff" }).png().toFile(path.join(brand, "apple-icon.png"));
+  await sharp(icon).resize(180, 180).png().toFile(path.join(brand, "apple-icon.png"));
   await sharp(icon).resize(48, 48).png().toFile(path.join(brand, "favicon-48.png"));
+  await sharp(icon).resize(96, 96).png().toFile(path.join(brand, "favicon-96.png"));
+  await sharp(icon).resize(192, 192).png().toFile(path.join(brand, "icon-192.png"));
+
+  const icoPngs = await Promise.all(
+    [16, 32, 48].map(async (size) => sharp(icon).resize(size, size).png().toBuffer()),
+  );
+  await writeFile(path.join(brand, "favicon.ico"), encodeIco(icoPngs));
 }
 
 /** Foto statis yang dipakai langsung oleh web (hero, proses, tentang). */
@@ -163,7 +207,7 @@ async function copyToApps() {
   for (const app of ["web", "cms"]) {
     const pub = path.join(root, "apps", app, "public", "brand");
     await ensureDir(pub);
-    for (const f of ["logo.png", "logo.webp", "logo-white.png", "icon.png"]) {
+    for (const f of ["logo.png", "logo.webp", "logo-white.png", "icon.png", "icon-192.png"]) {
       await copyFile(path.join(brand, f), path.join(pub, f));
     }
     const appDir = path.join(root, "apps", app, "app");
@@ -171,6 +215,13 @@ async function copyToApps() {
     await copyFile(path.join(brand, "icon.png"), path.join(appDir, "icon.png"));
     await copyFile(path.join(brand, "apple-icon.png"), path.join(appDir, "apple-icon.png"));
   }
+  // Favicon stabil di root public (URL tetap) — penting agar Google bisa crawl & cache.
+  const webPublic = path.join(root, "apps", "web", "public");
+  await ensureDir(webPublic);
+  await copyFile(path.join(brand, "favicon.ico"), path.join(webPublic, "favicon.ico"));
+  await copyFile(path.join(brand, "favicon-48.png"), path.join(webPublic, "favicon-48.png"));
+  await copyFile(path.join(brand, "favicon-96.png"), path.join(webPublic, "favicon.png"));
+  await copyFile(path.join(brand, "apple-icon.png"), path.join(webPublic, "apple-icon.png"));
   const img = path.join(root, "apps", "web", "public", "img");
   await ensureDir(img);
   for (const [name, rel] of Object.entries(WEB_STATIC)) {
